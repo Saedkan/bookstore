@@ -1,0 +1,10 @@
+# Go workspace files
+*.mod
+*.sum
+go.work
+go.work.sum
+
+# Build output
+/bin/
+/dist/
+/bookstore
