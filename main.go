@@ -2,6 +2,7 @@ package main
 
 import (
 	"bookstore/handlers"
+    "bookstore/middleware"
 	"bookstore/models"
 
 	"github.com/gin-gonic/gin"
@@ -12,26 +13,34 @@ func main() {
 
 	initTestData()
 
+    r.POST("/login", handlers.Login)
+
 	bookRoutes := r.Group("/books")
 	{
 		bookRoutes.GET("", handlers.GetBooks)
-		bookRoutes.POST("", handlers.CreateBook)
 		bookRoutes.GET("/:id", handlers.GetBookByID)
-		bookRoutes.PUT("/:id", handlers.UpdateBook)
-		bookRoutes.DELETE("/:id", handlers.DeleteBook)
 	}
 
-	authorRoutes := r.Group("/authors")
-	{
-		authorRoutes.GET("", handlers.GetAuthors)
-		authorRoutes.POST("", handlers.CreateAuthor)
-	}
+    protected := r.Group("/")
+    protected.Use(middleware.AuthMiddleware())
+    {
+        protected.GET("/books/favorites", handlers.GetFavoriteBooks)
+        protected.PUT("/books/:bookId/favorites", handlers.AddToFavorites)
+        protected.DELETE("/books/:bookId/favorites", handlers.RemoveFromFavorites)
+        protected.GET("/books/:bookId/favorites/check", handlers.IsFavorite)
 
-	categoryRoutes := r.Group("/categories")
-	{
-		categoryRoutes.GET("", handlers.GetCategories)
-		categoryRoutes.POST("", handlers.CreateCategory)
-	}
+        protected.POST("", handlers.CreateBook)
+        protected.PUT("/:id", handlers.UpdateBook)
+        protected.DELETE("/:id", handlers.DeleteBook)
+
+        protected.GET("/authors", handlers.GetAuthors)
+        protected.POST("/authors", handlers.CreateAuthor)
+
+        protected.GET("", handlers.GetCategories)
+        protected.POST("", handlers.CreateCategory)
+
+        protected.GET("/me", handlers.GetCurrentUser)
+    }
 
 	r.Run(":8080")
 }
